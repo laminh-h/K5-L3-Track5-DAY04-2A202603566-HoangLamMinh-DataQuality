@@ -1,1 +1,16 @@
 ma_quy_tac,cde,chieu,nguong,hanh_dong,muc_do,owner,sla_khoanh_vung_gio,bao_cho
+DQ-R01,chuyen_di.gia_cuoc_vnd,Chính xác,0 dòng có giá từ 0 đến dưới 5.000 mỗi ngày,cach_ly,2,Trưởng khối Vận hành,24,Giám đốc Kinh doanh
+DQ-R02,chuyen_di.gia_cuoc_vnd,Hợp lệ,0 dòng có giá âm mỗi ngày,cach_ly,2,Trưởng khối Vận hành,24,Giám đốc Kinh doanh
+DQ-R03,chuyen_di.trang_thai,Hợp lệ,"0 dòng có trạng thái ngoài {hoan_thanh, huy} mỗi ngày",chan,1,Trưởng khối Vận hành,4,"Giám đốc Kinh doanh, Trưởng nhóm Khoa học dữ liệu"
+DQ-R04,chuyen_di.trang_thai,Nhất quán,0 chuyến mỗi ngày,chan,1,Trưởng khối Vận hành,4,"Giám đốc Kinh doanh, Kế toán trưởng"
+DQ-R05,chuyen_di.tai_xe_id,Đầy đủ,"≤ 0,5% số chuyến mỗi ngày",cach_ly,2,Trưởng khối Vận hành,24,Trưởng nhóm Khoa học dữ liệu
+DQ-R06,chuyen_di.tai_xe_id,Hợp lệ,0 dòng không khớp mẫu TX + 4 chữ số mỗi ngày,cach_ly,2,Trưởng khối Vận hành,24,Trưởng nhóm Khoa học dữ liệu
+DQ-R07,chuyen_di.gia_cuoc_vnd,Đầy đủ,"≤ 0,5% chuyến hoàn thành mỗi ngày",cach_ly,2,Trưởng khối Vận hành,24,Giám đốc Kinh doanh
+DQ-R08,chuyen_di.chuyen_id,Duy nhất,0 dòng thừa mỗi ngày,chan,1,Trưởng khối Vận hành,4,"Giám đốc Kinh doanh, Trưởng nhóm Khoa học dữ liệu"
+DQ-R09,chuyen_di.ghi_nhan_luc,Kịp thời,≤ 1% chuyến ghi nhận trễ quá 24 giờ mỗi ngày; 0 dòng sau thời điểm trích,canh_bao,3,Trưởng khối Vận hành,72,Giám đốc Kinh doanh
+DQ-R10,chuyen_di.ket_thuc_luc,Nhất quán,0 dòng mỗi ngày,cach_ly,2,Trưởng khối Vận hành,24,Trưởng nhóm Khoa học dữ liệu
+DQ-R11,chuyen_di.ket_thuc_luc,Chính xác,0 chuyến dài quá 6 giờ mỗi ngày,canh_bao,3,Trưởng khối Vận hành,72,Trưởng nhóm Khoa học dữ liệu
+DQ-R12,chuyen_di.kenh,Hợp lệ,"0 dòng có kênh ngoài {ung_dung, doi_tac, doanh_nghiep} mỗi ngày",cach_ly,2,Trưởng khối Vận hành,24,"Trưởng khối Marketing, Giám đốc Kinh doanh"
+DQ-R13,chuyen_di.kenh,Nhất quán,0 dòng mỗi ngày,canh_bao,3,Trưởng khối Vận hành,72,Trưởng khối Marketing
+DQ-R14,thanh_toan.don_vi,Hợp lệ,0 dòng có đơn vị khác VND mỗi ngày,chan,1,Trưởng khối Tài chính,4,"Kế toán trưởng, Giám đốc Kinh doanh"
+DQ-R15,thanh_toan.so_tien,Nhất quán,0 dòng lệch mỗi ngày,chan,1,Trưởng khối Tài chính,4,"Kế toán trưởng, Giám đốc Kinh doanh"

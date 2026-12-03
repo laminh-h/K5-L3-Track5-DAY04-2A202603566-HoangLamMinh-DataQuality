@@ -1,0 +1,52 @@
+Mình sẽ lập hồ sơ chất lượng cho hai file tuần 48 (chuyến đi và thanh toán) theo quy trình kiểm tra dữ liệu CaseCo.
+
+Loaded skill
+caseco-dq-profile
+
+Mình đã kiểm tra hai file tuần 48 theo sáu chiều chất lượng và không sửa gì trong dữ liệu. Số dòng bên dưới là số dòng trong file, tính cả dòng tiêu đề (dòng 1).
+
+Tóm tắt: Bảng chuyến đi có 363 dòng và bảng thanh toán có 322 dòng. Mình tìm thấy 99 Lỗi và 0 Nghi vấn. Nặng nhất là hai chiều Nhất quán và Hợp lệ (mỗi chiều 30 lỗi). Phần lớn số lỗi này đến từ một nguyên nhân: đối tác HK02 ghi tiền theo nghìn đồng.
+
+Đếm theo chiều
+Chiều	Số Lỗi	Số Nghi vấn	Ví dụ một dòng
+Chính xác	6	0	CĐ dòng 151, CX48150: gia_cuoc_vnd = 105
+Đầy đủ	10	0	CĐ dòng 99, CX48098: tai_xe_id trống
+Nhất quán	30	0	TT dòng 35, CX48038: thanh toán 103.000 nhưng giá cước 84.000
+Kịp thời	20	0	CĐ dòng 116, CX48115: về trễ 48 giờ
+Duy nhất	3	0	CX48142 xuất hiện ở dòng 143 và 183
+Hợp lệ	30	0	CĐ dòng 156, CX48155: kenh = "app"
+
+(CĐ = bảng chuyến đi, TT = bảng thanh toán)
+
+Chi tiết (gộp các dòng cùng kiểu lỗi)
+Dòng	Mã	Mức	Chiều	Cột	Bằng chứng
+CĐ 151, 194, 233, 309	CX48150, 48192, 48230, 48306	Lỗi	Chính xác	gia_cuoc_vnd	Giá lần lượt 105 / 26 / 90 / 107, không có mã khuyến mãi. Có thể đã ghi theo nghìn đồng (cả 4 chuyến đều của đối tác HK02)
+CĐ 325, 358	CX48322, 48354	Lỗi	Chính xác	ket_thuc_luc	Đặt ngày 29/11 nhưng kết thúc ngày 2026-12-29, tức chuyến dài 30 ngày. Có thể gõ sai tháng
+CĐ 79, 126, 185, 208, 230, 291	CX48078, 48125, 48183, 48206, 48227, 48288	Lỗi	Đầy đủ	gia_cuoc_vnd	Chuyến hoàn thành nhưng giá trống (và không có thanh toán)
+CĐ 99, 110, 120, 322	CX48098, 48109, 48119, 48319	Lỗi	Đầy đủ	tai_xe_id	Trống
+CĐ 40, 130, 288, 337	CX48039, 48129, 48285, 48333	Lỗi	Nhất quán	ket_thuc_luc	Kết thúc trước lúc đặt (ví dụ đặt 20:59, kết thúc 20:47)
+TT 36, 115, 255, 298	thanh toán của 4 chuyến trên	Lỗi	Nhất quán	thoi_diem	Thanh toán trước lúc đặt. Giờ thanh toán khớp giờ kết thúc, nên nhiều khả năng dat_luc mới là cột sai
+CĐ 325, 358	CX48322, 48354	Lỗi	Nhất quán	ghi_nhan_luc	Ghi nhận (29/11) trước lúc kết thúc (29/12)
+TT 11, 37, 57, 65, 77, 79, 134, 174, 193, 195, 206, 211, 245, 246, 272	15 chuyến HK02	Lỗi	Nhất quán	so_tien	Số tiền ghi theo nghìn (ví dụ 160) trong khi giá cước là 160.000
+TT 35, 85, 278	CX48038, 48096, 48312	Lỗi	Nhất quán	so_tien	Thanh toán 103.000 / 98.000 / 132.000 so với giá 84.000 / 115.000 / 142.000
+TT 93, 216	CX48104, 48241	Lỗi	Nhất quán	so_tien	Thanh toán +103.000 / +145.000 nhưng giá cước ghi âm
+CĐ 107–155 (18 dòng)	CX48106, 107, 108, 110, 114, 115, 116, 120, 127, 130, 132, 133, 140, 146, 149, 152, 153, 154	Lỗi	Kịp thời	ghi_nhan_luc	Về trễ 26–48 giờ. Cả 18 chuyến đều đặt ngày 25/11
+TT 287, 317	CX48322, 48354	Lỗi	Kịp thời	thoi_diem	2026-12-29, sau lúc trích dữ liệu (30/11 06:00)
+CĐ 143/183, 182/223, 299/333	CX48142, 48181, 48296	Lỗi	Duy nhất	chuyen_id	Mỗi mã lặp 2 dòng, giống hệt nhau ở mọi cột
+CĐ 13, 32, 73, 95, 198	CX48012, 48031, 48072, 48094, 48196	Lỗi	Hợp lệ	tai_xe_id	TX0041-B, TX0023-B (sai định dạng TX + 4 số)
+CĐ 3, 140, 262	CX48002, 48139, 48259	Lỗi	Hợp lệ	trang_thai	"hoan thanh" (dùng dấu cách thay cho gạch dưới)
+CĐ 156, 266, 355	CX48155, 48263, 48351	Lỗi	Hợp lệ	kenh	"app"
+CĐ 137, 249	CX48136, 48246	Lỗi	Hợp lệ	kenh	"Doi tac", đồng thời doi_tac_id trống
+CĐ 105, 244	CX48104, 48241	Lỗi	Hợp lệ	gia_cuoc_vnd	−103.000, −145.000
+TT (15 dòng HK02 ở trên)		Lỗi	Hợp lệ	don_vi	nghin_VND (chỉ cho phép VND)
+Đã loại trừ (trông lạ nhưng hợp lệ)
+3 chuyến giá 0 có mã FREE100 (CX48023, 48217, 48338) và không có thanh toán: đúng như mong đợi.
+29 chuyến huy trống giá và trống giờ kết thúc. Không chuyến hủy nào có thanh toán.
+Không có giá trên 2.000.000, không có thanh toán nào khác trạng thái thanh_cong, và thanh_toan_id không bị lặp.
+Việc tiếp theo
+Đối tác HK02 (owner tích hợp đối tác): gửi tiền theo nghìn đồng. Lỗi này chiếm 34 trên 99 lỗi. Nên ghi sự cố và viết quy tắc chặn don_vi ≠ VND.
+Pipeline ghi nhận ngày 25/11 (owner data engineering): cả 18 bản ghi trễ đều thuộc một ngày, khả năng cao là sự cố đồng bộ. Nên dùng 5 lần vì sao để tìm nguyên nhân gốc.
+Hệ thống chuyến đi (owner app): cần xem lại các lỗi giá âm, giờ đặt sai, tháng 12 gõ nhầm, 3 bản ghi trùng, tài xế mang hậu tố "-B" và giá trị kênh/trạng thái viết khác kiểu.
+Tài chính: đối soát 3 chuyến lệch tiền (CX48038, 48096, 48312).
+
+Bạn muốn mình ghi sự cố HK02 hay viết quy tắc chặn cho các lỗi này trước?

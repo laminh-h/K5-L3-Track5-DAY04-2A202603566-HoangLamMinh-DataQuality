@@ -1,0 +1,48 @@
+### DQ-001 · Thanh toán và giá cước của đối tác HK02 ghi theo nghìn đồng (tuần 48)
+
+| Trường | Giá trị |
+|---|---|
+| Quy tắc trượt | Chưa có quy tắc (chưa có quy tắc chất lượng nào kiểm `thanh_toan.don_vi`) |
+| Phát hiện lúc, bởi | 03/12/2026 (giờ chưa ghi) · skill caseco-dq-profile, khi chạy hồ sơ chất lượng tuần 48 |
+| Mức độ | 1 · Lỗi đi thẳng vào `doanh_thu_vnd` trên dashboard Giám đốc Kinh doanh, làm sai doanh thu báo cáo; pipeline phải chặn dòng lỗi |
+| Owner | Trưởng khối Tài chính (owner của `thanh_toan.so_tien`, `thanh_toan.don_vi`). Liên quan: Trưởng khối Vận hành (owner của `chuyen_di.gia_cuoc_vnd`) |
+| SLA | Khoanh vùng trong 4 giờ kể từ lúc phát hiện |
+| Ảnh hưởng | Dashboard Giám đốc Kinh doanh (doanh thu theo kênh tuần 48); đối soát thanh toán; mọi báo cáo dùng `gia_cuoc_vnd` của HK02 |
+| Trạng thái | Đang xử lý |
+
+**Dữ kiện:**
+- D1: Tuần 48 (23–29/11/2026), 15 thanh toán thành công ghi `don_vi = nghin_VND`, `so_tien` ghi theo nghìn (ví dụ 160 thay vì 160.000).
+- D2: Cả 15 thanh toán đều là chuyến của đối tác HK02; mọi chuyến HK02 trong tuần đều bị.
+- D3: 4 chuyến HK02 cũng có `gia_cuoc_vnd` chỉ 26 đến 107, nghi ghi theo nghìn đồng.
+- D4: Bước 2 của pipeline (`02_stg_thanh_toan.sql`) chỉ lọc `trang_thai = thanh_cong`, không kiểm `don_vi`; bước 3 (`03_doanh_thu_theo_kenh.sql`) cộng thẳng `so_tien` vào `doanh_thu_vnd` của dashboard Giám đốc Kinh doanh.
+- D5: Phát hiện ngày 03/12/2026 bởi skill caseco-dq-profile khi chạy hồ sơ tuần 48; trước đó chưa có quy tắc chất lượng nào kiểm `don_vi`.
+
+**5 lần vì sao**
+1. Vì sao doanh thu tuần 48 trên dashboard Giám đốc Kinh doanh sai? Vì bước 3 cộng thẳng `so_tien` vào `doanh_thu_vnd`, trong đó có 15 thanh toán ghi theo nghìn đồng, nên mỗi khoản bị tính nhỏ đi 1.000 lần (D1, D4).
+2. Vì sao số ghi theo nghìn lọt vào bước 3? Vì bước 2 chỉ lọc theo trạng thái thanh toán, không kiểm đơn vị, nên dòng `nghin_VND` đi qua như dòng VND (D4).
+3. Vì sao không có kiểm tra nào chặn sớm hơn? Vì chưa có quy tắc chất lượng nào cho cột `don_vi`; lỗi chỉ lộ ra khi chạy hồ sơ chất lượng ngày 03/12, sau khi tuần đã kết thúc (D5).
+4. Vì sao dữ liệu tuần 48 có đơn vị nghìn đồng? Vì toàn bộ dòng lỗi đến từ một nguồn là đối tác HK02, ở cả bảng thanh toán lẫn bảng chuyến đi (D2, D3).
+5. Vì sao dữ liệu HK02 tuần 48 ghi theo nghìn đồng? **Chưa có dữ kiện — dừng ở lần 4.**
+
+**Nguyên nhân gốc:** Chưa xác định (thiếu dữ kiện cho lần vì sao thứ 5). · **Nhánh xương cá:** Chưa gọi tên được cho nguyên nhân gốc.
+Đã rõ (có dữ kiện): *vì sao lỗi lọt đến dashboard* — pipeline không kiểm đơn vị và chưa có quy tắc chất lượng cho `don_vi` (D4, D5), thuộc nhánh **quy trình / đo lường**. Đây là lý do lỗi không bị chặn, chưa phải lý do lỗi sinh ra.
+
+**Khoanh vùng (trong SLA 4 giờ):** Bước 2 tạm cách ly các dòng có `don_vi` khác đơn vị chuẩn, không đưa vào `doanh_thu_vnd`; đánh dấu số liệu tuần 48 trên dashboard Giám đốc Kinh doanh là "chưa tin cậy" cho đến khi owner xác nhận. Không sửa tay dữ liệu.
+
+**Sửa ở nguồn:** Chưa chốt được vì chưa có nguyên nhân gốc. Khi biết vì sao HK02 gửi theo nghìn, sửa tại điểm HK02 gửi hoặc điểm CaseCo nhận dữ liệu đối tác (không quy đổi trong dashboard). Custodian thực hiện: Trưởng Data Engineering.
+
+**Quy tắc mới:** Chiều Tính hợp lệ · CDE `thanh_toan.don_vi` · 100% thanh toán thành công phải có `don_vi` bằng đơn vị chuẩn (VND — cần Steward xác nhận giá trị chính xác) · ngưỡng: 0 dòng vi phạm, có dòng vi phạm thì chặn bước 2 · owner: Trưởng khối Tài chính.
+
+```sql
+SELECT COUNT(*) AS so_dong_vi_pham
+FROM thanh_toan
+WHERE trang_thai = 'thanh_cong'
+  AND (don_vi IS NULL OR don_vi <> 'VND');
+-- Kỳ vọng: 0. Lớn hơn 0 -> chặn bước 2 và báo Chuyên viên đối soát thanh toán.
+```
+
+**Cần hỏi thêm:**
+- Hệ thống HK02 có đổi định dạng hoặc đơn vị tiền khi gửi dữ liệu từ tuần 48 không? Các tuần trước HK02 gửi theo VND chứ? → Hỏi Chuyên viên đối soát thanh toán (Steward bảng thanh toán).
+- Đặc tả hoặc hợp đồng dữ liệu với HK02 có quy định đơn vị tiền không? Ai duyệt khi đối tác đổi định dạng? → Hỏi Trưởng khối Tài chính.
+- Vì sao chỉ 4 chuyến HK02 có `gia_cuoc_vnd` thấp trong khi mọi thanh toán HK02 đều ghi theo nghìn? Các chuyến HK02 còn lại có `gia_cuoc_vnd` đúng VND không? → Hỏi Steward dữ liệu chuyến đi.
+- Giá trị chuẩn của cột `don_vi` là gì (`VND` hay mã khác)? → Hỏi Chuyên viên đối soát thanh toán.

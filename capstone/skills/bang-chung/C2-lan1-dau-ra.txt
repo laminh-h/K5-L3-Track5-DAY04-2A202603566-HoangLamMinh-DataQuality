@@ -1,0 +1,58 @@
+Tôi sẽ kiểm tra chất lượng hai file chuyến đi và thanh toán tuần 48 theo quy trình hồ sơ chất lượng dữ liệu của CaseCo.
+
+Tuần 48 có **84 lỗi, 0 nghi vấn** trên 363 dòng chuyến đi và 322 dòng thanh toán. Lỗi nặng nhất là chiều **Hợp lệ** (30 lỗi), chủ yếu vì 15 thanh toán của đối tác HK02 ghi theo nghìn đồng.
+
+Hầu hết lỗi tập trung vào ba nguồn:
+- **Đối tác HK02 gửi tiền theo nghìn đồng.** Cả 15 thanh toán ghi `nghin_VND` đều là chuyến của HK02. Ở 4 chuyến, giá cước cũng bị ghi theo nghìn (ví dụ 105 thay vì 105.000).
+- **18 chuyến ngày 25/11 vào kho trễ 26–48 giờ.** Tất cả lỗi "về trễ" của bảng chuyến đều rơi vào cùng một ngày, nên nhiều khả năng là một sự cố đường truyền trong ngày đó.
+- **Giờ kết thúc sai.** 4 chuyến kết thúc trước lúc đặt. 2 chuyến có ngày kết thúc 29/12, tức dài 1 tháng, nhiều khả năng do gõ nhầm tháng 11 thành 12. Thanh toán của các chuyến này mang theo giờ sai đó.
+
+**Đếm theo chiều**
+
+| Chiều | Số Lỗi | Số Nghi vấn | Ví dụ một dòng |
+|---|---|---|---|
+| Chính xác | 6 | 0 | Dòng 150, CX48150: giá cước = 105 |
+| Đầy đủ | 10 | 0 | Dòng 98, CX48098: thiếu tài xế |
+| Nhất quán | 15 | 0 | Dòng 39, CX48039: kết thúc 20:47, trước lúc đặt 20:59 |
+| Kịp thời | 20 | 0 | Dòng 115, CX48115: vào kho trễ 48 giờ |
+| Duy nhất | 3 | 0 | Dòng 182: CX48142 lặp nguyên dòng 142 |
+| Hợp lệ | 30 | 0 | TT dòng 10, CX48011: đơn vị = nghin_VND |
+
+**Chi tiết**
+
+Số dòng được tính theo dữ liệu, không tính dòng tiêu đề. "TT" là file thanh toán.
+
+| Dòng | Mã chuyến | Mức | Chiều | Cột | Bằng chứng |
+|---|---|---|---|---|---|
+| 150, 193, 232, 308 | CX48150, 48192, 48230, 48306 | Lỗi | Chính xác | gia_cuoc_vnd | Giá lần lượt là 105, 26, 90, 107, không có mã khuyến mãi. Tất cả là chuyến HK02, nghi ghi theo nghìn đồng |
+| 324, 357 | CX48322, CX48354 | Lỗi | Chính xác | ket_thuc_luc | Kết thúc ngày 29/12, chuyến dài 1 tháng |
+| 98, 109, 119, 321 | CX48098, 48109, 48119, 48319 | Lỗi | Đầy đủ | tai_xe_id | Chuyến hoàn thành nhưng trống tài xế |
+| 78, 125, 184, 207, 229, 290 | CX48078, 48125, 48183, 48206, 48227, 48288 | Lỗi | Đầy đủ | gia_cuoc_vnd | Chuyến hoàn thành nhưng trống giá. Cả 6 chuyến cũng không có thanh toán |
+| 39, 129, 287, 336 | CX48039, 48129, 48285, 48333 | Lỗi | Nhất quán | ket_thuc_luc | Kết thúc trước lúc đặt, lệch 12–38 phút |
+| 324, 357 | CX48322, CX48354 | Lỗi | Nhất quán | ghi_nhan_luc | Giờ ghi nhận (29/11) đứng trước giờ kết thúc (29/12) |
+| TT 35, 114, 254, 297 | CX48039, 48129, 48285, 48333 | Lỗi | Nhất quán | thoi_diem | Thanh toán trước lúc đặt chuyến, theo giờ kết thúc sai ở trên |
+| TT 34, 84, 277 | CX48038, 48096, 48312 | Lỗi | Nhất quán | so_tien | Thanh toán lệch giá cước: 103.000 so với 84.000; 98.000 so với 115.000; 132.000 so với 142.000 |
+| TT 92, 215 | CX48104, CX48241 | Lỗi | Nhất quán | so_tien | Thanh toán 103.000 và 145.000, trong khi giá cước bị ghi âm |
+| 106–154 (18 dòng: 106, 107, 108, 110, 114, 115, 116, 120, 127, 130, 132, 133, 140, 146, 149, 152, 153, 154) | CX48106 … CX48154 | Lỗi | Kịp thời | ghi_nhan_luc | Vào kho trễ 26–48 giờ, ngưỡng là 24 giờ. Tất cả là chuyến ngày 25/11 |
+| TT 286, 316 | CX48322, CX48354 | Lỗi | Kịp thời | thoi_diem | Thời điểm 29/12, sau lúc trích dữ liệu 30/11 06:00 |
+| 182, 222, 332 | CX48142, 48181, 48296 | Lỗi | Duy nhất | chuyen_id | Lặp y hệt các dòng 142, 181 và 298 |
+| 2, 139, 261 | CX48002, 48139, 48259 | Lỗi | Hợp lệ | trang_thai | Ghi "hoan thanh" có dấu cách, thay vì hoan_thanh |
+| 136, 248 | CX48136, CX48246 | Lỗi | Hợp lệ | kenh | Ghi "Doi tac", và trống doi_tac_id |
+| 155, 265, 354 | CX48155, 48263, 48351 | Lỗi | Hợp lệ | kenh | Ghi "app", không nằm trong danh sách cho phép |
+| 12, 31, 72, 94, 197 | CX48012, 48031, 48072, 48094, 48196 | Lỗi | Hợp lệ | tai_xe_id | Mã TX0041-B và TX0023-B sai mẫu. Hai mã TX0041 và TX0023 cũng tồn tại riêng, nghi một tài xế đăng ký hai lần |
+| 104, 243 | CX48104, CX48241 | Lỗi | Hợp lệ | gia_cuoc_vnd | Giá âm: -103.000 và -145.000 |
+| TT 10, 36, 56, 64, 76, 78, 133, 173, 192, 194, 205, 210, 244, 245, 271 | 15 chuyến HK02 | Lỗi | Hợp lệ | don_vi | Đơn vị ghi nghin_VND. Ở 11 dòng, số tiền vì vậy cũng lệch giá cước (ví dụ 160 so với 160.000). Phần lệch này được gộp vào đây để không đếm hai lần |
+
+**Đã loại trừ (trông lạ nhưng hợp lệ)**
+- Các dòng 23, 218 và 341 (CX48023, 48217, 48338) có giá 0 kèm mã FREE100. Ba chuyến này không có thanh toán, điều đó cũng hợp lý.
+- 29 chuyến `huy` trống giá và trống giờ kết thúc, đúng quy tắc. Không có chuyến huỷ nào có thanh toán.
+
+Script kiểm tra tự động xếp một số mục khác với quy tắc CaseCo. Tôi đã điều chỉnh như sau: giá dưới 5.000 được tính là Lỗi chứ không phải Nghi vấn, mã tài xế "-B" xếp vào chiều Hợp lệ, và tôi bổ sung 8 lỗi thanh toán mà script không bắt được.
+
+**Việc tiếp theo**
+- **Owner dữ liệu thanh toán và người phụ trách đối tác HK02:** xác nhận HK02 có đổi cách gửi số tiền sang đơn vị nghìn đồng không. Nên ghi đây là một sự cố.
+- **Owner đường truyền dữ liệu chuyến đi:** tìm hiểu vì sao toàn bộ dữ liệu ngày 25/11 về trễ.
+- **Owner dữ liệu chuyến đi:** xử lý 3 dòng lặp, 6 chuyến thiếu giá, 4 chuyến thiếu tài xế, 2 giá âm, và các giá trị viết sai kiểu ("app", "Doi tac", "hoan thanh").
+- **Owner danh mục tài xế:** kiểm tra TX0041-B và TX0023-B có phải tài xế đăng ký trùng không.
+
+Tôi chỉ báo lỗi, không sửa dữ liệu. Bạn có muốn tôi ghi sự cố HK02 và tìm nguyên nhân gốc, hoặc viết quy tắc chặn lỗi đơn vị tiền ngay từ đầu vào không?

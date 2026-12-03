@@ -1,0 +1,36 @@
+Đủ dữ kiện để chốt. Nguyên nhân gốc là **bảng hành khách chưa được giao cho ai chịu trách nhiệm chính thức**. Thiếu người chịu trách nhiệm nên tiêu chuẩn số điện thoại không có ai đưa ra hội đồng duyệt, và quy tắc kiểm tra cũng không có ai làm.
+
+### DQ-? · 7% số điện thoại hành khách không theo E.164 (cập nhật)
+
+| Trường | Giá trị |
+|---|---|
+| Quy tắc trượt | Chưa có quy tắc |
+| Phát hiện lúc, bởi | Chưa rõ thời điểm · Steward dữ liệu chuyến đi |
+| Mức độ | 2 · Lỗi ở một phần số dòng (7%), phần còn lại vẫn dùng được |
+| Owner | Chưa có, bảng hành khách chưa được ghi owner (D6). Việc giao owner là bước sửa đầu tiên. |
+| SLA | 24 giờ để khoanh vùng |
+| Ảnh hưởng | Chưa rõ (cần hỏi) |
+| Trạng thái | Đang xử lý. Đã có nguyên nhân gốc, chưa sửa ở nguồn. |
+
+**5 lần vì sao**
+1. Vì sao 7% số điện thoại sai định dạng? Vì chưa có tiêu chuẩn nào bắt buộc dạng +84. Tiêu chuẩn E.164 mới là bản nháp (D1, D2).
+2. Vì sao số sai không được chuyển về đúng dạng? Vì quy tắc chuyển đổi chưa được viết, dù đã giao cho Steward (D3).
+3. Vì sao lỗi tồn tại mà không ai xử lý? Vì không có quy tắc có ngưỡng để báo khi vượt mức, và không ai đọc con số này định kỳ (D4).
+4. Vì sao tiêu chuẩn vẫn là bản nháp? Vì nó chưa được đưa ra hội đồng dữ liệu duyệt. Theo sơ đồ governance, phải qua bước này thì ban chỉ đạo mới ban hành được, nhưng bước "hội đồng duyệt" vẫn nằm trong danh sách việc tiếp theo (D5).
+5. Vì sao không ai đưa tiêu chuẩn ra hội đồng, không ai đặt ngưỡng và đọc con số? Vì bảng hành khách chưa có owner, steward hay custodian được ghi chính thức. Việc "ghi owner cho mọi bảng dùng chung" cũng chưa làm (D6). Việc viết quy tắc được giao cho một Steward, nhưng bảng này không có steward chính thức (D3, D6), nên không có ai chịu trách nhiệm đến cùng.
+
+**Nguyên nhân gốc:** Bảng hành khách chưa được giao vai trò quản lý dữ liệu chính thức (owner, steward, custodian). Vì vậy không ai có trách nhiệm đưa tiêu chuẩn E.164 qua quy trình duyệt và ban hành, viết quy tắc chuyển đổi, đặt ngưỡng hay theo dõi con số 7%.
+**Nhánh xương cá:** Quy trình (quy trình governance có trên sơ đồ nhưng chưa được thực hiện cho bảng này).
+
+**Sửa ở nguồn**, theo thứ tự:
+1. Hội đồng dữ liệu ghi chính thức owner nghiệp vụ, steward và custodian cho bảng hành khách. Custodian là Data Engineering; owner phải là người phía nghiệp vụ.
+2. Owner đưa tiêu chuẩn E.164 ra hội đồng duyệt, sau đó ban chỉ đạo ban hành.
+3. Có tiêu chuẩn chính thức rồi, steward viết quy tắc chuyển đổi. Custodian thêm bước kiểm tra định dạng ngay tại nơi số điện thoại được nhập vào. Không sửa tay các dòng đang sai trong bảng.
+
+**Quy tắc mới:** quy tắc về tính hợp lệ của số điện thoại hành khách. Số đúng dạng là "+84" và 9 chữ số tiếp theo. Owner chốt ngưỡng cảnh báo khi tỷ lệ sai vượt mức cho phép, và chỉ định người đọc kết quả hằng tuần.
+
+**Còn cần hỏi (không ảnh hưởng nguyên nhân gốc, nhưng cần để sửa đúng chỗ):**
+- Số sai đi vào từ đâu (app hành khách, tổng đài, đối tác)? → Hỏi Steward dữ liệu chuyến đi và Trưởng Data Engineering.
+- 7% số sai đang làm hỏng việc gì (SMS, mã OTP, tài xế gọi khách)? → Hỏi Steward dữ liệu chuyến đi.
+
+Sự cố chỉ đóng được khi đã làm xong ít nhất bước 1–2 của phần sửa ở nguồn và quy tắc mới đã chạy.

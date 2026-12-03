@@ -1,0 +1,147 @@
+Mình sẽ kiểm tra chất lượng hai file tuần 48 (chuyến đi và thanh toán) theo bộ tiêu chí chất lượng dữ liệu của CaseCo.
+
+Tuần 48 có **363 dòng chuyến đi và 322 dòng thanh toán**. Mình tìm thấy **87 Lỗi và 2 Nghi vấn**. Nặng nhất là chiều **Hợp lệ (30 lỗi)**, tiếp theo là **Kịp thời (20 lỗi)**.
+
+## Đếm theo chiều
+
+| Chiều | Số Lỗi | Số Nghi vấn | Ví dụ một dòng |
+|---|---|---|---|
+| Chính xác | 6 | 0 | Dòng 150, CX48150: giá cước = 105 đồng |
+| Đầy đủ | 10 | 2 | Dòng 98, CX48098: chuyến hoàn thành nhưng không có tài xế |
+| Nhất quán | 15 | 0 | Dòng 39, CX48039: kết thúc 20:47, trước giờ đặt 20:59 |
+| Kịp thời | 20 | 0 | Dòng 115, CX48115: vào kho trễ 48 giờ |
+| Duy nhất | 6 | 0 | Dòng 142 và 182: CX48142 xuất hiện hai lần |
+| Hợp lệ | 30 | 0 | TT:10, CX48011: đơn vị tiền ghi `nghin_VND` |
+
+Cách đọc số dòng: dòng thứ mấy trong phần dữ liệu, không tính dòng tiêu đề. Số có tiền tố "TT:" là dòng trong file thanh toán.
+
+**Ba điểm đáng chú ý:**
+- **Đối tác HK02 ghi tiền theo nghìn đồng.** Cả 15 thanh toán `nghin_VND` và 4 chuyến giá quá nhỏ (26–107 đồng) đều thuộc HK02. Đây nhiều khả năng là một nguyên nhân chung, không phải 19 lỗi riêng lẻ.
+- **Dữ liệu ngày 25/11 về kho trễ hàng loạt.** Cả 18 chuyến trễ đều đặt trong ngày 25/11, trễ từ 26 đến 48 giờ.
+- **Hai chuyến ghi nhầm tháng 12 thay vì tháng 11.** CX48322 và CX48354 có giờ kết thúc ngày 29/12, nên thành chuyến dài 30 ngày. Lỗi này kéo theo cả bảng thanh toán.
+
+## Chi tiết
+
+| Dòng | Mã chuyến | Mức | Chiều | Cột | Bằng chứng |
+|---|---|---|---|---|---|
+| 2 | CX48002 | Lỗi | Hợp lệ | trang_thai | trang_thai = 'hoan thanh' (dấu cách thay gạch dưới) |
+| 12 | CX48012 | Lỗi | Hợp lệ | tai_xe_id | tai_xe_id = TX0041-B (hậu tố -B, nghi tài xế đăng ký hai lần) |
+| 31 | CX48031 | Lỗi | Hợp lệ | tai_xe_id | tai_xe_id = TX0041-B |
+| 39 | CX48039 | Lỗi | Nhất quán | ket_thuc_luc | dat_luc = 2026-11-23 20:59, ket_thuc_luc = 2026-11-23 20:47 |
+| 72 | CX48072 | Lỗi | Hợp lệ | tai_xe_id | tai_xe_id = TX0023-B |
+| 78 | CX48078 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 94 | CX48094 | Lỗi | Hợp lệ | tai_xe_id | tai_xe_id = TX0023-B |
+| 98 | CX48098 | Lỗi | Đầy đủ | tai_xe_id | trang_thai = hoan_thanh, tai_xe_id = (trống) |
+| 104 | CX48104 | Lỗi | Hợp lệ | gia_cuoc_vnd | gia_cuoc_vnd = -103000 (âm) |
+| 106 | CX48106 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 18:43, ghi nhận 27/11 08:43 (trễ 38 giờ) |
+| 107 | CX48107 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 21:55, ghi nhận 27/11 17:55 (trễ 44 giờ) |
+| 108 | CX48108 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 23:20, ghi nhận 27/11 04:20 (trễ 29 giờ) |
+| 109 | CX48109 | Lỗi | Đầy đủ | tai_xe_id | trang_thai = hoan_thanh, tai_xe_id = (trống) |
+| 110 | CX48110 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 08:02, ghi nhận 26/11 23:02 (trễ 39 giờ) |
+| 114 | CX48114 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 17:15, ghi nhận 27/11 08:15 (trễ 39 giờ) |
+| 115 | CX48115 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 06:54, ghi nhận 27/11 06:54 (trễ 48 giờ) |
+| 116 | CX48116 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 16:28, ghi nhận 27/11 09:28 (trễ 41 giờ) |
+| 119 | CX48119 | Lỗi | Đầy đủ | tai_xe_id | trang_thai = hoan_thanh, tai_xe_id = (trống) |
+| 120 | CX48120 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 15:35, ghi nhận 26/11 20:35 (trễ 29 giờ) |
+| 125 | CX48125 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 127 | CX48127 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 12:36, ghi nhận 26/11 18:36 (trễ 30 giờ) |
+| 129 | CX48129 | Lỗi | Nhất quán | ket_thuc_luc | dat_luc = 2026-11-25 10:14, ket_thuc_luc = 2026-11-25 09:45 |
+| 130 | CX48130 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 16:40, ghi nhận 27/11 13:40 (trễ 45 giờ) |
+| 132 | CX48132 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 08:13, ghi nhận 27/11 04:13 (trễ 44 giờ) |
+| 133 | CX48133 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 20:52, ghi nhận 27/11 12:52 (trễ 40 giờ) |
+| 136 | CX48136 | Lỗi | Hợp lệ | kenh | kenh = 'Doi tac' |
+| 136 | CX48136 | Nghi vấn | Đầy đủ | doi_tac_id | kenh = 'Doi tac', doi_tac_id = (trống); nếu là kênh đối tác thì thiếu mã |
+| 139 | CX48139 | Lỗi | Hợp lệ | trang_thai | trang_thai = 'hoan thanh' |
+| 140 | CX48140 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 16:19, ghi nhận 27/11 15:19 (trễ 47 giờ) |
+| 142 | CX48142 | Lỗi | Duy nhất | chuyen_id | trùng dòng 182, mọi cột giống hệt |
+| 146 | CX48146 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 21:11, ghi nhận 27/11 14:11 (trễ 41 giờ) |
+| 149 | CX48149 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 18:47, ghi nhận 26/11 23:47 (trễ 29 giờ) |
+| 150 | CX48150 | Lỗi | Chính xác | gia_cuoc_vnd | gia_cuoc_vnd = 105, không có mã khuyến mãi, đối tác HK02 (nghi ghi theo nghìn đồng) |
+| 152 | CX48152 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 11:00, ghi nhận 26/11 13:00 (trễ 26 giờ) |
+| 153 | CX48153 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 23:09, ghi nhận 27/11 01:09 (trễ 26 giờ) |
+| 154 | CX48154 | Lỗi | Kịp thời | ghi_nhan_luc | kết thúc 25/11 13:47, ghi nhận 27/11 02:47 (trễ 37 giờ) |
+| 155 | CX48155 | Lỗi | Hợp lệ | kenh | kenh = 'app' |
+| 181 | CX48181 | Lỗi | Duy nhất | chuyen_id | trùng dòng 222, mọi cột giống hệt |
+| 182 | CX48142 | Lỗi | Duy nhất | chuyen_id | trùng dòng 142, mọi cột giống hệt |
+| 184 | CX48183 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 193 | CX48192 | Lỗi | Chính xác | gia_cuoc_vnd | gia_cuoc_vnd = 26, không có mã khuyến mãi, HK02 |
+| 197 | CX48196 | Lỗi | Hợp lệ | tai_xe_id | tai_xe_id = TX0023-B |
+| 207 | CX48206 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 222 | CX48181 | Lỗi | Duy nhất | chuyen_id | trùng dòng 181, mọi cột giống hệt |
+| 229 | CX48227 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 232 | CX48230 | Lỗi | Chính xác | gia_cuoc_vnd | gia_cuoc_vnd = 90, không có mã khuyến mãi, HK02 |
+| 243 | CX48241 | Lỗi | Hợp lệ | gia_cuoc_vnd | gia_cuoc_vnd = -145000 (âm) |
+| 248 | CX48246 | Lỗi | Hợp lệ | kenh | kenh = 'Doi tac' |
+| 248 | CX48246 | Nghi vấn | Đầy đủ | doi_tac_id | kenh = 'Doi tac', doi_tac_id = (trống) |
+| 261 | CX48259 | Lỗi | Hợp lệ | trang_thai | trang_thai = 'hoan thanh' |
+| 265 | CX48263 | Lỗi | Hợp lệ | kenh | kenh = 'app' |
+| 287 | CX48285 | Lỗi | Nhất quán | ket_thuc_luc | dat_luc = 2026-11-28 09:57, ket_thuc_luc = 2026-11-28 09:19 |
+| 290 | CX48288 | Lỗi | Đầy đủ | gia_cuoc_vnd | trang_thai = hoan_thanh, gia_cuoc_vnd = (trống) |
+| 298 | CX48296 | Lỗi | Duy nhất | chuyen_id | trùng dòng 332, mọi cột giống hệt |
+| 308 | CX48306 | Lỗi | Chính xác | gia_cuoc_vnd | gia_cuoc_vnd = 107, không có mã khuyến mãi, HK02 |
+| 321 | CX48319 | Lỗi | Đầy đủ | tai_xe_id | trang_thai = hoan_thanh, tai_xe_id = (trống) |
+| 324 | CX48322 | Lỗi | Chính xác | ket_thuc_luc | dat_luc = 2026-11-29 16:47, ket_thuc_luc = 2026-12-29 17:21 (chuyến dài 30 ngày) |
+| 324 | CX48322 | Lỗi | Nhất quán | ghi_nhan_luc | ghi_nhan_luc = 2026-11-29 17:36, trước ket_thuc_luc |
+| 332 | CX48296 | Lỗi | Duy nhất | chuyen_id | trùng dòng 298, mọi cột giống hệt |
+| 336 | CX48333 | Lỗi | Nhất quán | ket_thuc_luc | dat_luc = 2026-11-29 22:24, ket_thuc_luc = 2026-11-29 22:02 |
+| 354 | CX48351 | Lỗi | Hợp lệ | kenh | kenh = 'app' |
+| 357 | CX48354 | Lỗi | Chính xác | ket_thuc_luc | dat_luc = 2026-11-29 19:05, ket_thuc_luc = 2026-12-29 19:43 (chuyến dài 30 ngày) |
+| 357 | CX48354 | Lỗi | Nhất quán | ghi_nhan_luc | ghi_nhan_luc = 2026-11-29 20:03, trước ket_thuc_luc |
+| TT:10 | CX48011 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 160 |
+| TT:34 | CX48038 | Lỗi | Nhất quán | so_tien | so_tien = 103000, giá cước chuyến = 84000 |
+| TT:35 | CX48039 | Lỗi | Nhất quán | thoi_diem | thoi_diem = 2026-11-23 20:47, trước dat_luc 20:59 |
+| TT:36 | CX48040 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 46 |
+| TT:56 | CX48062 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 139 |
+| TT:64 | CX48071 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 35 |
+| TT:76 | CX48087 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 125 |
+| TT:78 | CX48089 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 130 |
+| TT:84 | CX48096 | Lỗi | Nhất quán | so_tien | so_tien = 98000, giá cước chuyến = 115000 |
+| TT:92 | CX48104 | Lỗi | Nhất quán | so_tien | so_tien = 103000, giá cước chuyến = -103000 |
+| TT:114 | CX48129 | Lỗi | Nhất quán | thoi_diem | thoi_diem = 2026-11-25 09:45, trước dat_luc 10:14 |
+| TT:133 | CX48150 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 105 |
+| TT:173 | CX48192 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 26 |
+| TT:192 | CX48213 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 141 |
+| TT:194 | CX48215 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 62 |
+| TT:205 | CX48230 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 90 |
+| TT:210 | CX48235 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 149 |
+| TT:215 | CX48241 | Lỗi | Nhất quán | so_tien | so_tien = 145000, giá cước chuyến = -145000 |
+| TT:244 | CX48271 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 158 |
+| TT:245 | CX48272 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 39 |
+| TT:254 | CX48285 | Lỗi | Nhất quán | thoi_diem | thoi_diem = 2026-11-28 09:19, trước dat_luc 09:57 |
+| TT:271 | CX48306 | Lỗi | Hợp lệ | don_vi | don_vi = nghin_VND, so_tien = 107 |
+| TT:277 | CX48312 | Lỗi | Nhất quán | so_tien | so_tien = 132000, giá cước chuyến = 142000 |
+| TT:286 | CX48322 | Lỗi | Kịp thời | thoi_diem | thoi_diem = 2026-12-29 17:21, sau lúc trích 2026-11-30 06:00 |
+| TT:297 | CX48333 | Lỗi | Nhất quán | thoi_diem | thoi_diem = 2026-11-29 22:02, trước dat_luc 22:24 |
+| TT:316 | CX48354 | Lỗi | Kịp thời | thoi_diem | thoi_diem = 2026-12-29 19:43, sau lúc trích 2026-11-30 06:00 |
+
+Công cụ kiểm tra tự động bỏ sót hoặc xếp lệch một số trường hợp, nên mình đã điều chỉnh theo bộ quy tắc như sau:
+- 4 chuyến giá quá nhỏ được nâng từ Nghi vấn lên Lỗi.
+- Mã tài xế có đuôi "-B" được chuyển sang chiều Hợp lệ.
+- Thêm dòng đầu tiên của mỗi cặp trùng mã chuyến.
+- Thêm 6 lỗi đối chiếu giữa hai bảng: 4 thanh toán ghi giờ trước lúc đặt chuyến, 2 thanh toán có ngày sau lúc trích dữ liệu.
+
+## Đã loại trừ (trông lạ nhưng hợp lệ)
+
+- **Giá 0 đồng có mã FREE100:** dòng 23 (CX48023), 218 (CX48217), 341 (CX48338). Các chuyến này không có thanh toán, điều đó cũng hợp lý.
+- **Chuyến hủy:** cả 29 chuyến `huy` đều trống giờ kết thúc và giá, không chuyến nào có thanh toán. Đây là đúng quy định.
+- **Một hành khách hoặc tài xế xuất hiện nhiều chuyến:** được phép.
+- **6 chuyến thiếu giá cũng không có thanh toán:** đã tính ở lỗi Đầy đủ, không đếm thêm lần nữa.
+
+## Việc tiếp theo
+
+**Trưởng khối Vận hành** quyết định cho các lỗi ở bảng chuyến đi:
+- Giá cước: âm, thiếu, hoặc ghi theo nghìn đồng của HK02.
+- Trạng thái và kênh viết sai kiểu.
+- Tài xế: thiếu mã hoặc có đuôi "-B".
+- Giờ: kết thúc trước giờ đặt, ghi nhầm tháng 12, vào kho trễ ngày 25/11.
+- Chuyến bị trùng mã.
+
+**Trưởng khối Tài chính** quyết định cho các lỗi ở bảng thanh toán:
+- `don_vi` = nghin_VND (15 dòng).
+- 5 thanh toán lệch số tiền so với giá cước.
+
+**Cột `thoi_diem` của bảng thanh toán:** owner cần nhóm xác nhận.
+
+Trưởng Data Engineering là người thực hiện sửa ở nguồn sau khi owner quyết định. Mình không sửa file nào.
+
+Mình đề nghị **ghi một sự cố** cho đối tác HK02 ghi tiền theo nghìn đồng (19 dòng). Đây là nguyên nhân chung rõ nhất, nên đáng tìm gốc. Sau đó có thể **viết quy tắc chặn** để đơn vị tiền chỉ được là VND. Bạn muốn mình làm phần nào trước?

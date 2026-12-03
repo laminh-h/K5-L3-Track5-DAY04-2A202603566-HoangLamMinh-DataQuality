@@ -2,7 +2,7 @@
 
 ## Chưa đạt: “Giá cước phải chính xác.”
 - Trượt mục 1–6: không rõ chiều đo bằng gì, không có ngưỡng, không cách đo, không owner, không nói khi trượt.
-- Viết lại: “`gia_cuoc_vnd` ≥ 5.000 ở ≥ 99,9% chuyến `hoan_thanh` không có mã khuyến mãi, mỗi ngày, đo lúc 6:00; owner Trưởng khối Tài chính; trượt thì mở sự cố mức 2, báo nhóm Phân tích kinh doanh.”
+- Viết lại: “`gia_cuoc_vnd` ≥ 5.000 ở ≥ 99,9% chuyến `hoan_thanh` không có mã khuyến mãi, mỗi ngày, đo lúc 6:00; owner Trưởng khối Vận hành; trượt thì mở sự cố mức 2, báo nhóm Phân tích kinh doanh.”
 
 ## Chưa đạt: “Data Engineering kiểm tra giá cước hằng ngày, ngưỡng cao.”
 - Trượt mục 3 (ngưỡng không phải con số) và mục 5 (Data Engineering là custodian).
